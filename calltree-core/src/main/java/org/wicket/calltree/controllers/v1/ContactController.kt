@@ -8,6 +8,7 @@ import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
 import org.wicket.calltree.dto.ContactDto
 import org.wicket.calltree.enums.Role
+import org.wicket.calltree.exceptions.ContactException
 import org.wicket.calltree.services.ContactService
 import javax.validation.Valid
 
@@ -38,13 +39,23 @@ class ContactController(private val contactService: ContactService) {
   @GetMapping("/role/{role}", produces = [MediaType.APPLICATION_JSON_VALUE])
   @Operation(summary = "Fetch all contacts belonging to specific ROLE")
   fun fetchContactsOfOneRole(@PathVariable role: String) : List<ContactDto> {
-    return contactService.getAllSelectedRole(Role.valueOf(role.toUpperCase()))
+    val parsedRole = try {
+      Role.valueOf(role.toUpperCase())
+    } catch (e: IllegalArgumentException) {
+      throw ContactException("Invalid role: $role")
+    }
+    return contactService.getAllSelectedRole(parsedRole)
   }
 
   @GetMapping("/tree/{role}", produces = [MediaType.APPLICATION_JSON_VALUE])
   @Operation(summary = "Fetch all contacts from MANAGERS to selected ROLE")
   fun fetchTreeUntilRole(@PathVariable role: String) : List<ContactDto> {
-    return contactService.getCalltreeUntilRole(Role.valueOf(role.toUpperCase()))
+    val parsedRole = try {
+      Role.valueOf(role.toUpperCase())
+    } catch (e: IllegalArgumentException) {
+      throw ContactException("Invalid role: $role")
+    }
+    return contactService.getCalltreeUntilRole(parsedRole)
   }
 
   @DeleteMapping("/{id}")

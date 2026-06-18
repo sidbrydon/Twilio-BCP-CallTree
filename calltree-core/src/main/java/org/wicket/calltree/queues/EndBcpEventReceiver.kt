@@ -1,5 +1,6 @@
 package org.wicket.calltree.queues
 
+import org.slf4j.LoggerFactory
 import org.springframework.jms.annotation.JmsListener
 import org.springframework.stereotype.Component
 import org.wicket.calltree.dto.BcpEventDto
@@ -14,18 +15,30 @@ class EndBcpEventReceiver(private val twilioNumberService: TwilioNumberService,
                           private val bcpEventService: BcpEventService,
                           private val bcpMessageService: BcpMessageService) {
 
+    private val log = LoggerFactory.getLogger(EndBcpEventReceiver::class.java)
+
     @JmsListener(destination = "EndBcpEventQueue", containerFactory = "bcpEventFactory")
     fun receiveEndEventMessage(bcpMessageDto: BcpMessageDto) {
-        val event:BcpEventDto = bcpMessageDto.bcpEvent
-        val messages: List<BcpMessageDto> = bcpMessageService.findMessagesByBcpEvent(event.id!!)
+        try {
+            val event: BcpEventDto = bcpMessageDto.bcpEvent
+            val eventId = event.id
+            if (eventId == null) {
+                log.error("Received BCP message with null event ID, skipping end-event processing")
+                return
+            }
 
-        if (messages.stream().noneMatch { msg: BcpMessageDto -> msg.smsStatus == SmsStatus.SENT }) {
-            event.isActive = false
-            bcpEventService.saveEvent(event)
+            val messages: List<BcpMessageDto> = bcpMessageService.findMessagesByBcpEvent(eventId)
 
-            val twilioNumber = event.twilioNumber
-            twilioNumber.isAvailable = true
-            twilioNumberService.saveNumber(twilioNumber)
+            if (messages.stream().noneMatch { msg: BcpMessageDto -> msg.smsStatus == SmsStatus.SENT }) {
+                event.isActive = false
+                bcpEventService.saveEvent(event)
+
+                val twilioNumber = event.twilioNumber
+                twilioNumber.isAvailable = true
+                twilioNumberService.saveNumber(twilioNumber)
+            }
+        } catch (e: Exception) {
+            log.error("Failed to process end-event message for BCP event: {}", e.message, e)
         }
     }
 }

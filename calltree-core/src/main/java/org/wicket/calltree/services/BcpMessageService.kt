@@ -10,7 +10,7 @@ interface BcpMessageService {
   fun saveSmsFromResponse(responseList: List<Response>)
   fun saveBcpEventSms(bcpMessageDto: BcpMessageDto)
   fun findMessagesByBcpEvent(bcpEventId: Long): List<BcpMessageDto>
-  fun findActiveMessagesByRecipientNumber(recipientNumber: String, twilioNumber: String): BcpMessageDto
+  fun findActiveMessagesByRecipientNumber(recipientNumber: String, twilioNumber: String): BcpMessageDto?
   fun getAllPageMessage(eventId: Long, orderValue: String,
                         direction: Sort.Direction, page: Int, size: Int): Page<BcpMessage>
 }

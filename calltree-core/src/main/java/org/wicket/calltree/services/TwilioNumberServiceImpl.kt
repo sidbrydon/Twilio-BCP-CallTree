@@ -4,6 +4,7 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.PageRequest
 import org.springframework.stereotype.Service
 import org.wicket.calltree.dto.TwilioNumberDto
+import org.wicket.calltree.exceptions.TwilioNumberException
 import org.wicket.calltree.mappers.TwilioNumberMapper
 import org.wicket.calltree.models.TwilioNumber
 import org.wicket.calltree.repository.TwilioNumberRepository
@@ -25,8 +26,9 @@ class TwilioNumberServiceImpl(private val numberRepository: TwilioNumberReposito
     }
 
     override fun deleteNumber(id: Long) {
-        val findById = numberRepository.findById(id)
-        findById.ifPresent { numberRepository.delete(it) }
+        val number = numberRepository.findById(id)
+            .orElseThrow { TwilioNumberException("Twilio number not found with ID: $id") }
+        numberRepository.delete(number)
     }
 
     override fun getAvailableNumbers(): List<TwilioNumberDto> {
@@ -38,7 +40,8 @@ class TwilioNumberServiceImpl(private val numberRepository: TwilioNumberReposito
 
     override fun getNumberById(id: Long): TwilioNumberDto {
         val number = numberRepository.findById(id)
-        number.get().let { return twilioNumberMapper.entityToDto(it) }
+            .orElseThrow { TwilioNumberException("Twilio number not found with ID: $id") }
+        return twilioNumberMapper.entityToDto(number)
     }
 
     override fun getManyNumbers(active: Boolean, @NotNull vararg id: Long): List<TwilioNumberDto> {
