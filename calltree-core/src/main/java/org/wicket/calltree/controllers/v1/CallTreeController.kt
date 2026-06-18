@@ -1,6 +1,8 @@
 package org.wicket.calltree.controllers.v1
 
+import com.twilio.security.RequestValidator
 import io.swagger.v3.oas.annotations.Operation
+import org.springframework.beans.factory.annotation.Value
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
@@ -10,11 +12,18 @@ import org.wicket.calltree.dto.BcpEventDto
 import org.wicket.calltree.model.BcpStartRequest
 import org.wicket.calltree.models.BcpEvent
 import org.wicket.calltree.services.CallTreeService
+import javax.servlet.http.HttpServletRequest
 import javax.validation.Valid
 
 @RestController
 @RequestMapping("/api/v1/events")
 class CallTreeController(private val service: CallTreeService) {
+
+  @Value("\${auth.token}")
+  private lateinit var authToken: String
+
+  @Value("\${twilio.webhook.validation.enabled:true}")
+  private var twilioValidationEnabled: Boolean = true
 
   @PostMapping(produces = [MediaType.APPLICATION_JSON_VALUE])
   @ResponseStatus(HttpStatus.OK)
@@ -25,7 +34,16 @@ class CallTreeController(private val service: CallTreeService) {
 
   @PostMapping("/twilio", produces = [MediaType.APPLICATION_XML_VALUE, MediaType.APPLICATION_JSON_VALUE])
   @Operation(summary = "Reply to incoming SMS (Twilio specific only)")
-  fun replyToIncomingSms(@RequestBody body: String): String {
+  fun replyToIncomingSms(@RequestBody body: String, request: HttpServletRequest): String {
+    if (twilioValidationEnabled) {
+      val validator = RequestValidator(authToken)
+      val signature = request.getHeader("X-Twilio-Signature") ?: ""
+      val url = request.requestURL.toString()
+      val params = request.parameterMap.mapValues { it.value.firstOrNull() ?: "" }
+      if (!validator.validate(url, params, signature)) {
+        throw SecurityException("Invalid Twilio request signature")
+      }
+    }
     return service.replyToSms(body)
   }
 
