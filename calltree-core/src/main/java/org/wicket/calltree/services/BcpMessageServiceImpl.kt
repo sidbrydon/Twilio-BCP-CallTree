@@ -36,10 +36,11 @@ class BcpMessageServiceImpl(private val bcpMessageMapper: BcpMessageMapper,
         .collect(Collectors.toList())
   }
 
-  override fun findActiveMessagesByRecipientNumber(recipientNumber: String, twilioNumber: String): BcpMessageDto {
+  override fun findActiveMessagesByRecipientNumber(recipientNumber: String, twilioNumber: String): BcpMessageDto? {
     val message = bcpMessageRepository.findFirstByRecipientNumberAndBcpEvent_TwilioNumber_TwilioNumberAndBcpEvent_IsActive(
             recipientNumber, twilioNumber, true)
-    return bcpMessageMapper.entityToDto(message);
+        ?: return null
+    return bcpMessageMapper.entityToDto(message)
   }
 
   override fun getAllPageMessage(eventId: Long, orderValue: String, direction: Sort.Direction, page: Int, size: Int): Page<BcpMessage> {

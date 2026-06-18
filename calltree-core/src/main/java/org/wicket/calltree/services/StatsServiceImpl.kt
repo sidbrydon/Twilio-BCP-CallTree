@@ -5,6 +5,7 @@ import org.springframework.stereotype.Service
 import org.wicket.calltree.dto.BcpMessageDto
 import org.wicket.calltree.dto.StatsWrapperDto
 import org.wicket.calltree.enums.SmsStatus
+import org.wicket.calltree.exceptions.BcpEventException
 import org.wicket.calltree.model.BcpContactStats
 import org.wicket.calltree.model.BcpStats
 import org.wicket.calltree.services.utils.zonedDateTimeDifference
@@ -19,8 +20,11 @@ class StatsServiceImpl(private val bcpMessageService: BcpMessageService,
   override fun calculateStats(eventId: Long, responseWithinMinutes: Long): BcpStats {
     val event = bcpEventService.getEventById(eventId)
     val eventTimestamp = event.timestamp
-    val eventMessages = bcpMessageService.findMessagesByBcpEvent(event.id!!)
-    val average = calculateOverallAverage(eventTimestamp!!, eventMessages)
+        ?: throw BcpEventException("Event $eventId has no timestamp")
+    val resolvedEventId = event.id
+        ?: throw BcpEventException("Event has no ID after retrieval")
+    val eventMessages = bcpMessageService.findMessagesByBcpEvent(resolvedEventId)
+    val average = calculateOverallAverage(eventTimestamp, eventMessages)
     val receivedSms = countReceivedSms(eventTimestamp, eventMessages, responseWithinMinutes)
     val percentageResponse = receivedSms.toDouble() / eventMessages.size * 100
 

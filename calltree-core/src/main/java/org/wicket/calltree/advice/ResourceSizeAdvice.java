@@ -21,7 +21,10 @@ public class ResourceSizeAdvice implements ResponseBodyAdvice<Collection<?>> {
 
     @Override
     public Collection<?> beforeBodyWrite(Collection<?> body, @NotNull MethodParameter returnType, @NotNull MediaType selectedContentType, @NotNull Class<? extends HttpMessageConverter<?>> selectedConverterType, @NotNull ServerHttpRequest request, ServerHttpResponse response) {
-        assert body != null;
+        if (body == null) {
+            response.getHeaders().add("X-Total-Count", "0");
+            return null;
+        }
         response.getHeaders().add("X-Total-Count", String.valueOf(body.size()));
         return body;
     }

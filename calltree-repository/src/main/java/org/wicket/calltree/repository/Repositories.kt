@@ -13,7 +13,7 @@ import javax.validation.constraints.NotNull
 interface BcpMessageRepository : JpaRepository<BcpMessage, Long> {
     fun findFirstByRecipientNumberAndBcpEvent_TwilioNumber_TwilioNumberAndBcpEvent_IsActive(recipientNumber: String,
                                                                                             twilioNumber: String,
-                                                                                            @NotNull isActive:Boolean): BcpMessage
+                                                                                            @NotNull isActive:Boolean): BcpMessage?
     fun findAllByBcpEvent_Id(bcpEventId: Long): List<BcpMessage>
     fun findAllByBcpEvent_Id(bcpEventId: Long, pageable: Pageable): Page<BcpMessage>
 }

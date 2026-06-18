@@ -8,11 +8,14 @@ import org.wicket.calltree.exceptions.BcpEventException
 import org.wicket.calltree.mappers.BcpEventMapper
 import org.wicket.calltree.models.BcpEvent
 import org.wicket.calltree.repository.BcpEventRepository
+import org.slf4j.LoggerFactory
 import java.util.stream.Collectors
 
 @Service
 class BcpEventServiceImpl(private val bcpEventRepo: BcpEventRepository,
                           private val bcpEventMapper: BcpEventMapper) : BcpEventService {
+
+  private val log = LoggerFactory.getLogger(BcpEventServiceImpl::class.java)
 
   override fun getAllEvents(): List<BcpEventDto> {
     return bcpEventRepo.findAll().stream()
@@ -32,7 +35,8 @@ class BcpEventServiceImpl(private val bcpEventRepo: BcpEventRepository,
 
   override fun deleteEventByTwilioNumber(twilioNumberId: Long) {
     val event = bcpEventRepo.findByTwilioNumber_Id(twilioNumberId)
-    event.ifPresent { bcpEventRepo.delete(it) }
+        .orElseThrow { BcpEventException("Event not found for Twilio number ID: $twilioNumberId") }
+    bcpEventRepo.delete(event)
   }
 
   override fun getEventByNumber(twilioNumberId: Long): BcpEventDto {

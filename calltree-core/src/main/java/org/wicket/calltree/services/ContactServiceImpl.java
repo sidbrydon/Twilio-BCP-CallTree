@@ -60,8 +60,9 @@ public class ContactServiceImpl implements ContactService {
 
     @Override
     public void deleteContact(Long id) {
-        Optional<Contact> contact = repository.findById(id);
-        contact.ifPresent(repository::delete);
+        Contact contact = repository.findById(id)
+                .orElseThrow(() -> new ContactException("Contact not found with ID: " + id));
+        repository.delete(contact);
     }
 
     @Override
@@ -127,7 +128,8 @@ public class ContactServiceImpl implements ContactService {
     @Override
     public ContactDto fetchContactByPhoneNumber(String string) {
         Optional<Contact> contact = repository.findByPhoneNumber(string);
-        return mapper.contactToDto(contact.orElseThrow(ContactException::new));
+        return mapper.contactToDto(contact.orElseThrow(
+                () -> new ContactException("Contact not found with phone number: " + string)));
     }
 
     @Override

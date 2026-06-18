@@ -103,18 +103,20 @@ public class CallTreeServiceImpl implements CallTreeService {
 
     private BcpMessageDto smsParser(String body) {
         if (body == null) {
-            throw new RuntimeException("body of incoming sms is null");
+            throw new BcpEventException("Body of incoming SMS is null");
         }
 
-        String fromPhone = StringUtils.substringBetween(body, "From=", "&").replace("%2B", "+");
-        String toPhone = StringUtils.substringBetween(body, "To=", "&").replace("%2B", "+");
+        String fromPhone = StringUtils.substringBetween(body, "From=", "&");
+        String toPhone = StringUtils.substringBetween(body, "To=", "&");
         if (StringUtils.isEmpty(fromPhone) || StringUtils.isEmpty(toPhone)) {
-            throw new RuntimeException("Message to/from unidentified number");
+            throw new BcpEventException("Message to/from unidentified number");
         }
+        fromPhone = fromPhone.replace("%2B", "+");
+        toPhone = toPhone.replace("%2B", "+");
 
         BcpMessageDto message = bcpMessageService.findActiveMessagesByRecipientNumber(fromPhone, toPhone);
-        if (message.getId() == null) {
-            throw new RuntimeException(String.format("No active event for number: %s", fromPhone));
+        if (message == null || message.getId() == null) {
+            throw new BcpEventException(String.format("No active event for number: %s", fromPhone));
         }
 
         message.setSmsStatus(SmsStatus.RECEIVED);
