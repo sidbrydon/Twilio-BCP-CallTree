@@ -12,7 +12,8 @@ import java.util.stream.Collectors
 
 @Service
 class BcpEventServiceImpl(private val bcpEventRepo: BcpEventRepository,
-                          private val bcpEventMapper: BcpEventMapper) : BcpEventService {
+                          private val bcpEventMapper: BcpEventMapper,
+                          private val twilioNumberService: TwilioNumberService) : BcpEventService {
 
   override fun getAllEvents(): List<BcpEventDto> {
     return bcpEventRepo.findAll().stream()
@@ -42,5 +43,13 @@ class BcpEventServiceImpl(private val bcpEventRepo: BcpEventRepository,
 
   override fun getPagedEvents(page: Int, size: Int): Page<BcpEvent> {
     return bcpEventRepo.findAll(PageRequest.of(page, size))
+  }
+
+  override fun terminateEvent(eventDto: BcpEventDto) {
+    eventDto.isActive = false
+    val twilioNumber = eventDto.twilioNumber
+    twilioNumber.isAvailable = true
+    twilioNumberService.saveNumber(twilioNumber)
+    saveEvent(eventDto)
   }
 }

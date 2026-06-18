@@ -31,11 +31,11 @@ public class ContactServiceImpl implements ContactService {
     @Override
     public List<ContactDto> saveList(List<ContactDto> dtoList) {
         List<Contact> contactList = dtoList.stream()
-                .map(mapper::dtoToContact)
+                .map(mapper::dtoToEntity)
                 .collect(Collectors.toList());
         List<Contact> persistedList = repository.saveAll(contactList);
         return persistedList.stream()
-                .map(mapper::contactToDto)
+                .map(mapper::entityToDto)
                 .collect(Collectors.toList());
     }
 
@@ -48,14 +48,14 @@ public class ContactServiceImpl implements ContactService {
         }
 
         if (contact.isPresent()) {
-            Contact contactToUpdate = mapper.dtoToContact(contactDto);
+            Contact contactToUpdate = mapper.dtoToEntity(contactDto);
             Contact updatedContact = repository.save(contactToUpdate);
-            return mapper.contactToDto(updatedContact);
+            return mapper.entityToDto(updatedContact);
         }
-        Contact newContact = mapper.dtoToContact(contactDto);
+        Contact newContact = mapper.dtoToEntity(contactDto);
         Contact savedContact = repository.save(newContact);
 
-        return mapper.contactToDto(savedContact);
+        return mapper.entityToDto(savedContact);
     }
 
     @Override
@@ -81,14 +81,14 @@ public class ContactServiceImpl implements ContactService {
         }
 
         return contactList.stream()
-                .map(mapper::contactToDto)
+                .map(mapper::entityToDto)
                 .collect(Collectors.toList());
     }
 
     @Override
     public ContactDto getContact(Long id) {
         Optional<Contact> contact = repository.findById(id);
-        return contact.map(mapper::contactToDto)
+        return contact.map(mapper::entityToDto)
                 .orElseThrow(() -> new ContactException("Contact not found with ID: " + id));
     }
 
@@ -96,7 +96,7 @@ public class ContactServiceImpl implements ContactService {
     public List<ContactDto> getAllSelectedRole(Role role) {
         List<Contact> results = repository.findAllByRoleEquals(role);
         return results.stream()
-                .map(mapper::contactToDto)
+                .map(mapper::entityToDto)
                 .collect(Collectors.toList());
     }
 
@@ -107,17 +107,17 @@ public class ContactServiceImpl implements ContactService {
                 return Collections.emptyList();
             case MANAGER:
                 return repository.findAllByRoleEquals(role).stream()
-                        .map(mapper::contactToDto)
+                        .map(mapper::entityToDto)
                         .collect(Collectors.toList());
             case LEADER:
                 return repository.findAll().stream()
                         .filter(c -> (c.getRole().equals(Role.MANAGER) || (c.getRole().equals(Role.LEADER))))
-                        .map(mapper::contactToDto)
+                        .map(mapper::entityToDto)
                         .collect(Collectors.toList());
             case REPORTER:
                 return repository.findAll().stream()
                         .filter(contact -> !contact.getRole().equals(Role.CHAMPION))
-                        .map(mapper::contactToDto)
+                        .map(mapper::entityToDto)
                         .collect(Collectors.toList());
             default:
                 throw new ContactException("Unrecognised role: " + role.name());
@@ -127,7 +127,7 @@ public class ContactServiceImpl implements ContactService {
     @Override
     public ContactDto fetchContactByPhoneNumber(String string) {
         Optional<Contact> contact = repository.findByPhoneNumber(string);
-        return mapper.contactToDto(contact.orElseThrow(ContactException::new));
+        return mapper.entityToDto(contact.orElseThrow(ContactException::new));
     }
 
     @Override
@@ -139,7 +139,7 @@ public class ContactServiceImpl implements ContactService {
 
         return repository.findAllContactsByIdIn(idList)
                 .stream()
-                .map(mapper::contactToDto)
+                .map(mapper::entityToDto)
                 .collect(Collectors.toList());
     }
 

@@ -1,7 +1,6 @@
 package org.wicket.calltree.controllers.v1
 
 import io.swagger.v3.oas.annotations.Operation
-import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
@@ -22,11 +21,8 @@ class ContactController(private val contactService: ContactService) {
                        @RequestParam(required = false) _sort: String?,
                        @RequestParam(required = false) _start: Int?) : ResponseEntity<List<ContactDto>?> {
 
-    val headers = HttpHeaders()
-    val num = contactService.numContacts
-    headers.add("X-Total-Count", num.toString())
-
-    return ResponseEntity.accepted().headers(headers).body(contactService.getAllContacts(_order, _sort, _start, _end ))
+    val contacts = contactService.getAllContacts(_order, _sort, _start, _end)
+    return PagedResponseBuilder.fromList(contacts, contactService.numContacts.toLong()) as ResponseEntity<List<ContactDto>?>
   }
 
   @GetMapping("/{id}", produces = [MediaType.APPLICATION_JSON_VALUE])

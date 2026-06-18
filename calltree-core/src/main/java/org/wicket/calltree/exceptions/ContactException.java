@@ -1,6 +1,6 @@
 package org.wicket.calltree.exceptions;
 
-public class ContactException extends RuntimeException {
+public class ContactException extends CalltreeException {
     public ContactException() {
     }
 
