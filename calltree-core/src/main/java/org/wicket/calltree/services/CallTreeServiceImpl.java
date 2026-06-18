@@ -87,12 +87,7 @@ public class CallTreeServiceImpl implements CallTreeService {
 
     @Override
     public void endEvent(BcpEventDto bcpEventDto) {
-        bcpEventDto.setIsActive(false);
-        TwilioNumberDto twilioNumber = bcpEventDto.getTwilioNumber();
-        twilioNumber.setIsAvailable(true);
-
-        numberService.saveNumber(twilioNumber);
-        bcpEventService.saveEvent(bcpEventDto);
+        bcpEventService.terminateEvent(bcpEventDto);
     }
 
     @NotNull

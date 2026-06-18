@@ -1,8 +1,6 @@
 package org.wicket.calltree.controllers.v1
 
 import io.swagger.v3.oas.annotations.Operation
-import org.springframework.data.domain.Page
-import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
@@ -22,18 +20,11 @@ class TwilioNumberController(private val numberService: TwilioNumberService, pri
     fun fetchAllNumbers(@RequestParam _start: Int,
                         @RequestParam _end: Int,
                         @RequestParam(required = false) _getAvail: Boolean = false): ResponseEntity<List<TwilioNumber>> {
-        val result : Page<TwilioNumber>
-        val map = HttpHeaders()
-
         if (_getAvail){
-            map["X-Total-Count"] = repo.findAllByIsAvailable(true).count().toString()
-            return ResponseEntity<List<TwilioNumber>>(repo.findAllByIsAvailable(true), map, HttpStatus.OK)
+            val available = repo.findAllByIsAvailable(true)
+            return PagedResponseBuilder.fromList(available, available.size.toLong())
         }
-        else{
-            result = numberService.getAllNumbers(_start, _end)
-        }
-        map["X-Total-Count"] = result.totalElements.toString()
-        return ResponseEntity<List<TwilioNumber>>(result.content, map, HttpStatus.OK)
+        return PagedResponseBuilder.fromPage(numberService.getAllNumbers(_start, _end))
     }
 
     @PostMapping(produces = [MediaType.APPLICATION_JSON_VALUE])

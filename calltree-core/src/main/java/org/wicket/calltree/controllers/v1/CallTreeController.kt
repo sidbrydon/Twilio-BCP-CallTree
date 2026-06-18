@@ -1,7 +1,6 @@
 package org.wicket.calltree.controllers.v1
 
 import io.swagger.v3.oas.annotations.Operation
-import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
@@ -33,11 +32,7 @@ class CallTreeController(private val service: CallTreeService) {
   @Operation(summary = "Get all events")
   fun checkActiveEvents(@RequestParam _start: Int,
                         @RequestParam _end: Int): ResponseEntity<List<BcpEvent>> {
-    val totalEvents = service.pagedEvents(_start, _end)
-    val map = HttpHeaders()
-    map["X-Total-Count"] = totalEvents.totalElements.toString()
-
-    return ResponseEntity<List<BcpEvent>>(totalEvents.content, map, HttpStatus.OK);
+    return PagedResponseBuilder.fromPage(service.pagedEvents(_start, _end))
   }
 
   @GetMapping("/terminate/{twilioNumber}", produces = [MediaType.APPLICATION_JSON_VALUE])
@@ -50,10 +45,6 @@ class CallTreeController(private val service: CallTreeService) {
   @GetMapping("/many", produces = [MediaType.APPLICATION_JSON_VALUE])
   @Operation(summary = "Get many events by ID")
   fun getMany(@RequestParam vararg id: Long): ResponseEntity<List<BcpEvent>> {
-    val totalEvents = service.pagedEvents(0, 20)
-    val map = HttpHeaders()
-    map["X-Total-Count"] = totalEvents.totalElements.toString()
-
-    return ResponseEntity<List<BcpEvent>>(totalEvents.content, map, HttpStatus.OK);
+    return PagedResponseBuilder.fromPage(service.pagedEvents(0, 20))
   }
 }

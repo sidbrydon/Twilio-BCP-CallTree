@@ -2,9 +2,9 @@ import React from 'react';
 import { List, Edit, Datagrid, 
     SimpleForm, BooleanField,
     TextInput, Create, NumberField,
-    BooleanInput, required, regex } from 'react-admin';
+    BooleanInput } from 'react-admin';
 
-const validateNumber = [required(),regex(/\+[0-9]/, 'Must be in format +9999999')];
+import { validatePhoneNumber } from './shared/constants';
 
 export const NumberList = props => (
     <List {...props}>
@@ -18,7 +18,7 @@ export const NumberList = props => (
 export const NumberCreate = props => (
     <Create {...props}>
         <SimpleForm>
-            <TextInput source="twilioNumber" validate={validateNumber}/>
+            <TextInput source="twilioNumber" validate={validatePhoneNumber}/>
             <BooleanInput source="isAvailable" />
         </SimpleForm>
     </Create>
@@ -28,7 +28,7 @@ export const NumberEdit = props => (
     <Edit {...props}>
         <SimpleForm>
             <TextInput source="id" />
-            <TextInput source="twilioNumber" validate={validateNumber}/>
+            <TextInput source="twilioNumber" validate={validatePhoneNumber}/>
             <BooleanInput source="isAvailable" />
         </SimpleForm>
     </Edit>

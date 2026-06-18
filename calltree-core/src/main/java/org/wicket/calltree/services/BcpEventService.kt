@@ -17,4 +17,5 @@ interface BcpEventService {
 
   fun getPagedEvents(page: Int, size: Int): Page<BcpEvent>
 
+  fun terminateEvent(eventDto: BcpEventDto)
 }

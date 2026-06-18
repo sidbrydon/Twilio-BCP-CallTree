@@ -2,8 +2,6 @@ package org.wicket.calltree.controllers.v1
 
 import io.swagger.v3.oas.annotations.Operation
 import org.springframework.data.domain.Sort
-import org.springframework.http.HttpHeaders
-import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
@@ -29,10 +27,6 @@ class StatsController(private val statsService: StatsService) {
                              @RequestParam page: Int,
                              @RequestParam size: Int) : ResponseEntity<List<BcpContactStats>> {
     val stats = statsService.contactStats(eventId, orderByValue, direction, page, size)
-    val map = HttpHeaders()
-    map["X-Total-Count"] = stats.totalElements.toString()
-
-    return ResponseEntity(stats.statsList, map, HttpStatus.OK)
-
+    return PagedResponseBuilder.fromList(stats.statsList, stats.totalElements.toLong())
   }
 }

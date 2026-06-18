@@ -65,7 +65,7 @@ public class Bootstrap {
 
         contactRepository.saveAll(List.of(contactOne, contactTwo, contactThree, contactFour)
                 .stream()
-                .map(mapper::dtoToContact)
+                .map(mapper::dtoToEntity)
                 .collect(Collectors.toList()));
 
         TwilioNumber twilioNumber = new TwilioNumber(null, TWILIO_NUMBER, true);

@@ -2,10 +2,9 @@ import React from 'react';
 import { List, Edit, Datagrid, TextField, 
     SimpleForm, ReferenceField, required,
     TextInput, SelectInput, Create,
-    regex, ReferenceInput } from 'react-admin';
+    ReferenceInput } from 'react-admin';
 
-
-const validateNumber = [required(),regex(/\+[0-9]/, 'Must be in format +9999999')];
+import { validatePhoneNumber, roleChoices } from './shared/constants';
 
 export const FullNameField = ({ record = {} }) => <span>{record.firstName} {record.lastName}</span>;
 FullNameField.defaultProps = { label: 'Name' };
@@ -27,13 +26,8 @@ export const ContactEdit = props => (
         <SimpleForm>
             <TextInput source="firstName" />
             <TextInput source="lastName" />
-            <TextInput source="phoneNumber" validate={validateNumber} />
-            <SelectInput source="role" choices={[
-                { id: 'CHAMPION', name: 'Champion' },
-                { id: 'MANAGER', name: 'Manager' },
-                { id: 'LEADER', name: 'Leader' },
-                { id: 'REPORTER', name: 'Reporter'},
-            ]}/>
+            <TextInput source="phoneNumber" validate={validatePhoneNumber} />
+            <SelectInput source="role" choices={roleChoices}/>
             <ReferenceInput
                 source="pointOfContactId"
                 reference="contacts">
@@ -48,13 +42,8 @@ export const ContactCreate = props => (
         <SimpleForm redirect ="list">
             <TextInput source="firstName" validate={[required()]} />
             <TextInput source="lastName"  validate={[required()]} />
-            <TextInput source="phoneNumber" validate={validateNumber} />
-            <SelectInput source="role" choices={[
-                { id: 'CHAMPION', name: 'Champion' },
-                { id: 'MANAGER', name: 'Manager' },
-                { id: 'LEADER', name: 'Leader' },
-                { id: 'REPORTER', name: 'Reporter'},
-            ]} validate={[required()]} />
+            <TextInput source="phoneNumber" validate={validatePhoneNumber} />
+            <SelectInput source="role" choices={roleChoices} validate={[required()]} />
             <ReferenceInput
                 source="pointOfContactId"
                 reference="contacts">
